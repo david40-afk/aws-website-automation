@@ -35,9 +35,12 @@ upload_backup() {
 
     echo "Verifying backup in S3..."
 
-    aws s3api head-object \
-        --bucket "$BUCKET_NAME" \
-        --key "$ARCHIVE" >/dev/null
+    S3_LISTING="$(aws s3 ls "s3://${BUCKET_NAME}/${ARCHIVE}")"
+
+    if [[ -z "$S3_LISTING" ]]; then
+        echo "ERROR: Backup verification failed." >&2
+        return 1
+    fi
 
     echo "S3 backup verified successfully."
 }
