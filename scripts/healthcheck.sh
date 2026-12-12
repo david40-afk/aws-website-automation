@@ -9,14 +9,22 @@ LOG_DIR="$HOME/logs"
 
 mkdir -p "$LOG_DIR"
 
-STATUS="$(curl -s -o /dev/null -w '%{http_code}' "$URL" || true)"
+STATUS="$(curl --connect-timeout 5 --max-time 10 -s -o /dev/null -w '%{http_code}' "$URL" || true)"
 
 echo "$(date '+%F %T') $URL status=$STATUS" >> "$LOG_DIR/site-health.log"
 
-if ! sudo systemctl restart apache2; then
-    echo "ERROR: Apache restart failed." >&2
+if [[ "$STATUS" == "200" ]]; then
+    echo "OK: Website is responding."
+    exit 0
 else
-    echo "Apache restart attempted successfully."
-fi
+    echo "FAILED: Website returned status $STATUS."
+    echo "Attempting Apache restart..."
 
-exit 1
+    if ! sudo systemctl restart apache2; then
+        echo "ERROR: Apache restart failed." >&2
+    else
+        echo "Apache restart attempted successfully."
+    fi
+
+    exit 1
+fi
