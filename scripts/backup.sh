@@ -31,20 +31,18 @@ create_backup() {
 upload_backup() {
     echo "Uploading backup to S3..."
 
-    aws s3 cp "$ARCHIVE" "s3://${BUCKET_NAME}/${ARCHIVE}"
-
+   aws s3 cp "$ARCHIVE" "s3://${BUCKET_NAME}/${ARCHIVE}"
     echo "Verifying backup in S3..."
 
-    S3_LISTING="$(aws s3 ls "s3://${BUCKET_NAME}/${ARCHIVE}")"
+    OBJECT_LIST=$(aws s3 ls "s3://${BUCKET_NAME}/${ARCHIVE}")
 
-    if [[ -z "$S3_LISTING" ]]; then
-        echo "ERROR: Backup verification failed." >&2
+    if [[ "$OBJECT_LIST" == *"$ARCHIVE"* ]]; then
+        echo "S3 backup verified successfully."
+    else
+        echo "ERROR: S3 backup verification failed." >&2
         return 1
     fi
-
-    echo "S3 backup verified successfully."
 }
-
 create_backup
 upload_backup
 
