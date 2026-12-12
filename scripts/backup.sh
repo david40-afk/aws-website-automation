@@ -23,8 +23,7 @@ fi
 create_backup() {
     echo "Creating website backup..."
 
-    sudo tar -czf "$ARCHIVE" -C "$WEB_ROOT" .
-
+  tar -czf "$ARCHIVE" -C "$WEB_ROOT" .
     echo "Backup archive created: $ARCHIVE"
 }
 
